@@ -1,0 +1,1 @@
+Always use Tailwind CSS for layout. Stick to a 'Cyber-Industrial' aesthetic with glowing neon borders (blue #00d4ff, purple #a855f7, pink #ff007f), dark steel backgrounds, and mechanical hover effects. Never simplify the design; keep it high-tech.
