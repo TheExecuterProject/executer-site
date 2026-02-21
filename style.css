@@ -127,37 +127,6 @@
     97%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
 }
 
-/* === CORNER ACCENTS === */
-.corner-accent {
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    z-index: 20;
-    pointer-events: none;
-}
-
-.corner-accent::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 16px;
-    height: 2px;
-    background: linear-gradient(90deg, #00d4ff, #a855f7);
-    box-shadow: 0 0 6px rgba(0, 212, 255, 0.5);
-}
-
-.corner-accent::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 2px;
-    height: 16px;
-    background: linear-gradient(180deg, #00d4ff, #a855f7);
-    box-shadow: 0 0 6px rgba(0, 212, 255, 0.5);
-}
-
 /* === CARD CONTAINER === */
 .card-container {
     position: relative;
@@ -167,7 +136,7 @@
     content: "";
     position: absolute;
     inset: -1px;
-    border-radius: 2px;
+    border-radius: 18px;
     background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), transparent 40%, transparent 60%, rgba(0, 212, 255, 0.05));
     z-index: -1;
 }
@@ -201,6 +170,7 @@
     background: linear-gradient(180deg, #00d4ff, #a855f7, #ff007f);
     box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
     transition: height 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0 3px 3px 0;
 }
 
 .link-btn:hover::before {
@@ -211,6 +181,31 @@
 .link-btn:active {
     transform: scale(0.98);
     transition: transform 0.1s;
+}
+
+/* === DONATE BUTTON PULSE === */
+.donate-btn {
+    animation: donate-pulse 3s ease-in-out infinite;
+}
+
+@keyframes donate-pulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(255, 0, 127, 0); }
+    50%      { box-shadow: 0 0 12px rgba(255, 0, 127, 0.15); }
+}
+
+.donate-btn::before {
+    background: linear-gradient(180deg, #ff007f, #a855f7) !important;
+    box-shadow: 0 0 8px rgba(255, 0, 127, 0.6) !important;
+}
+
+/* === DONATE MODAL === */
+.donate-modal-content {
+    animation: modal-enter 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes modal-enter {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 /* === SCROLLBAR === */
