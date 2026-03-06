@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE EXECUTER | Bracket Mount</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: '#00d4ff',
+                        'neon-pink': '#ff007f',
+                        'neon-purple': '#a855f7',
+                        steel: {
+                            950: '#08090c',
+                            900: '#0d0f14',
+                            800: '#14171e',
+                            700: '#1c2028',
+                            600: '#252a34',
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #viewer-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: grab;
+        }
+        #viewer-container:active { cursor: grabbing; }
+        #viewer-container canvas { display: block; width: 100%; height: 100%; }
+
+        .controls-hint {
+            animation: fade-out 4s ease-in-out forwards;
+        }
+        @keyframes fade-out {
+            0%, 70% { opacity: 1; }
+            100% { opacity: 0; pointer-events: none; }
+        }
+
+        .back-link:hover .back-arrow { transform: translateX(-4px); }
+        .back-arrow { transition: transform 0.25s ease; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .info-row:last-child { border-bottom: none; }
+
+        .viewer-btn { transition: all 0.2s ease; }
+        .viewer-btn:hover {
+            background: rgba(168, 85, 247, 0.15);
+            border-color: rgba(168, 85, 247, 0.4);
+        }
+        .viewer-btn:active { transform: scale(0.95); }
+
+        .loading-spinner {
+            border: 2px solid rgba(255,255,255,0.1);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-steel-950 min-h-screen font-rajdhani relative">
+
+    <div class="particles" id="particles"></div>
+    <div class="scanlines"></div>
+
+    <div class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <a href="market.html" class="back-link inline-flex items-center gap-2 text-white/40 hover:text-neon transition-colors duration-300 mb-8 group">
+            <svg class="back-arrow w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span class="text-sm font-orbitron tracking-wider">BACK TO MARKET</span>
+        </a>
+
+        <div class="mb-8">
+            <h1 class="font-orbitron text-2xl sm:text-3xl font-black text-white tracking-wider glitch-text" data-text="BRACKET MOUNT">
+                BRACKET MOUNT
+            </h1>
+            <p class="text-white/40 text-sm sm:text-base mt-2 tracking-wide">Heavy-duty 3D printed bracket mount with precision screw fittings</p>
+        </div>
+
+        <!-- 3D Viewer -->
+        <div class="relative mb-8">
+            <div class="relative bg-white/[0.02] backdrop-blur-sm border border-white/[0.06] rounded-2xl overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-neon-purple/50 to-transparent z-20"></div>
+
+                <div class="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/[0.04]">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-neon/60"></div>
+                        <span class="text-white/30 text-xs font-orbitron tracking-[0.15em]">3D VIEWER</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetCamera()" class="viewer-btn px-3 py-1.5 text-[10px] font-orbitron tracking-wider text-white/40 border border-white/[0.08] rounded-lg bg-white/[0.02] hover:text-neon">RESET VIEW</button>
+                        <button onclick="toggleWireframe()" class="viewer-btn px-3 py-1.5 text-[10px] font-orbitron tracking-wider text-white/40 border border-white/[0.08] rounded-lg bg-white/[0.02] hover:text-neon">WIREFRAME</button>
+                        <button onclick="toggleAutoRotate()" class="viewer-btn px-3 py-1.5 text-[10px] font-orbitron tracking-wider text-white/40 border border-white/[0.08] rounded-lg bg-white/[0.02] hover:text-neon" id="rotate-btn">PAUSE</button>
+                    </div>
+                </div>
+
+                <div id="viewer-container">
+                    <div id="loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-steel-950/80 z-30">
+                        <div class="loading-spinner mb-4"></div>
+                        <span class="text-white/40 text-xs font-orbitron tracking-[0.2em]">LOADING MODEL</span>
+                    </div>
+                    <div class="controls-hint absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-4 px-4 py-2 bg-steel-950/70 backdrop-blur-sm border border-white/[0.06] rounded-lg">
+                        <span class="text-white/30 text-[10px] font-orbitron tracking-wider">DRAG TO ROTATE</span>
+                        <span class="text-white/10">|</span>
+                        <span class="text-white/30 text-[10px] font-orbitron tracking-wider">SCROLL TO ZOOM</span>
+                        <span class="text-white/10">|</span>
+                        <span class="text-white/30 text-[10px] font-orbitron tracking-wider">RIGHT-CLICK TO PAN</span>
+                    </div>
+                </div>
+
+                <div class="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-neon/10 to-transparent z-20"></div>
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-16">
+            <div class="lg:col-span-2 bg-white/[0.02] backdrop-blur-sm border border-white/[0.06] rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-neon-purple/30 to-transparent"></div>
+                <h2 class="font-orbitron text-sm font-bold text-white/60 tracking-[0.2em] mb-4">DESCRIPTION</h2>
+                <p class="text-white/40 text-base leading-relaxed mb-4">
+                    Precision-engineered 3D printed bracket mount designed for heavy-duty applications. Features multiple screw mounting points for secure attachment and a curved profile for optimal load distribution.
+                </p>
+                <p class="text-white/40 text-base leading-relaxed">
+                    Printed with high-quality materials for durability and strength. Custom designs available upon request.
+                </p>
+            </div>
+            <div class="bg-white/[0.02] backdrop-blur-sm border border-white/[0.06] rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-neon/30 to-transparent"></div>
+                <h2 class="font-orbitron text-sm font-bold text-white/60 tracking-[0.2em] mb-4">SPECIFICATIONS</h2>
+                <div>
+                    <div class="info-row">
+                        <span class="text-white/30 text-sm">Material</span>
+                        <span class="text-white/60 text-sm font-semibold">PLA / PETG</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-white/30 text-sm">Mount Points</span>
+                        <span class="text-white/60 text-sm font-semibold">8 Screws</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-white/30 text-sm">Profile</span>
+                        <span class="text-white/60 text-sm font-semibold">Curved</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="text-white/30 text-sm">Status</span>
+                        <span class="text-neon text-sm font-orbitron font-bold tracking-wider">COMING SOON</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-6 border-t border-steel-700/30">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <a href="market.html" class="text-white/20 hover:text-neon-purple/60 text-xs font-orbitron tracking-wider transition-colors duration-300">&larr; BACK TO MARKET</a>
+                <a href="index.html" class="text-white/20 hover:text-neon-purple/60 text-xs font-orbitron tracking-wider transition-colors duration-300">THE EXECUTER &copy; 2025</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        const container = document.getElementById('viewer-container');
+        const loadingOverlay = document.getElementById('loading-overlay');
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 2000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setClearColor(0x08090c, 1);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+        container.appendChild(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.2;
+        controls.enablePan = true;
+        controls.minDistance = 5;
+        controls.maxDistance = 500;
+
+        scene.add(new THREE.AmbientLight(0x404060, 0.8));
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+        keyLight.position.set(5, 8, 5);
+        scene.add(keyLight);
+
+        const fillLight = new THREE.DirectionalLight(0x00d4ff, 0.4);
+        fillLight.position.set(-5, 3, -5);
+        scene.add(fillLight);
+
+        const rimLight = new THREE.DirectionalLight(0xa855f7, 0.5);
+        rimLight.position.set(0, -3, -8);
+        scene.add(rimLight);
+
+        const accentLight = new THREE.PointLight(0xff007f, 0.3, 100);
+        accentLight.position.set(5, -2, 3);
+        scene.add(accentLight);
+
+        let mesh, wireframeOn = false, savedCameraPos, savedCameraTarget;
+
+        const material = new THREE.MeshPhysicalMaterial({
+            color: 0x3a3a4a, metalness: 0.3, roughness: 0.5,
+            clearcoat: 0.2, clearcoatRoughness: 0.4, envMapIntensity: 0.5,
+        });
+
+        const wireframeMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x00d4ff, metalness: 0.1, roughness: 0.6,
+            wireframe: true, transparent: true, opacity: 0.7,
+        });
+
+        const loader = new STLLoader();
+        loader.load('assets/bracket-mount.stl', function (geometry) {
+            geometry.computeVertexNormals();
+            geometry.center();
+
+            mesh = new THREE.Mesh(geometry, material);
+            mesh.rotation.x = -Math.PI / 2;
+
+            const box = new THREE.Box3().setFromObject(mesh);
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const scale = 50 / maxDim;
+            mesh.scale.set(scale, scale, scale);
+
+            const scaledBox = new THREE.Box3().setFromObject(mesh);
+            const center = scaledBox.getCenter(new THREE.Vector3());
+            mesh.position.sub(center);
+
+            scene.add(mesh);
+
+            const dist = maxDim * scale * 1.2;
+            camera.position.set(dist * 0.7, dist * 0.45, dist * 0.7);
+            controls.target.set(0, 0, 0);
+            controls.update();
+
+            savedCameraPos = camera.position.clone();
+            savedCameraTarget = controls.target.clone();
+
+            loadingOverlay.style.display = 'none';
+        },
+        undefined,
+        function () {
+            loadingOverlay.innerHTML = '<span class="text-neon-pink/60 text-xs font-orbitron tracking-[0.2em]">FAILED TO LOAD MODEL</span>';
+        });
+
+        window.resetCamera = function () {
+            if (savedCameraPos && savedCameraTarget) {
+                camera.position.copy(savedCameraPos);
+                controls.target.copy(savedCameraTarget);
+                controls.update();
+            }
+        };
+
+        window.toggleWireframe = function () {
+            if (!mesh) return;
+            wireframeOn = !wireframeOn;
+            mesh.material = wireframeOn ? wireframeMaterial : material;
+        };
+
+        window.toggleAutoRotate = function () {
+            controls.autoRotate = !controls.autoRotate;
+            document.getElementById('rotate-btn').textContent = controls.autoRotate ? 'PAUSE' : 'SPIN';
+        };
+
+        (function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        })();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    </script>
+
+    <script>
+        const particlesContainer = document.getElementById('particles');
+        const neonColors = ['#00d4ff', '#a855f7', '#ff007f'];
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const color = neonColors[Math.floor(Math.random() * neonColors.length)];
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.animationDuration = (Math.random() * 6 + 4) + 's';
+            particle.style.opacity = Math.random() * 0.5 + 0.1;
+            particle.style.background = color;
+            particle.style.boxShadow = `0 0 4px ${color}`;
+            particlesContainer.appendChild(particle);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE EXECUTER | 3D Printed Market</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: '#00d4ff',
+                        'neon-pink': '#ff007f',
+                        'neon-purple': '#a855f7',
+                        steel: {
+                            950: '#08090c',
+                            900: '#0d0f14',
+                            800: '#14171e',
+                            700: '#1c2028',
+                            600: '#252a34',
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .product-card {
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                        box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.15), 0 0 60px rgba(0, 212, 255, 0.05);
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+        .product-img {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover .product-overlay {
+            opacity: 1;
+        }
+        .product-overlay {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .back-link:hover .back-arrow {
+            transform: translateX(-4px);
+        }
+        .back-arrow {
+            transition: transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="bg-steel-950 min-h-screen font-rajdhani relative">
+
+    <!-- Floating particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Scanline overlay -->
+    <div class="scanlines"></div>
+
+    <!-- Main content -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- Header -->
+        <div class="mb-10 sm:mb-14">
+            <!-- Back link -->
+            <a href="index.html" class="back-link inline-flex items-center gap-2 text-white/40 hover:text-neon transition-colors duration-300 mb-8 group">
+                <svg class="back-arrow w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span class="text-sm font-orbitron tracking-wider">BACK TO HUB</span>
+            </a>
+
+            <!-- Title area -->
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <div>
+                    <h1 class="font-orbitron text-3xl sm:text-4xl font-black text-white tracking-wider glitch-text" data-text="3D PRINTED MARKET">
+                        3D PRINTED MARKET
+                    </h1>
+                    <p class="text-white/40 text-base sm:text-lg mt-2 tracking-wide">Custom 3D printed parts &amp; designs by The Executer</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="status-dot w-2 h-2 rounded-full bg-neon"></span>
+                    <span class="text-neon-purple/60 text-xs font-orbitron tracking-[0.2em]">STORE ONLINE</span>
+                </div>
+            </div>
+
+            <!-- Decorative line -->
+            <div class="flex items-center gap-3 mt-6 w-full">
+                <div class="flex-1 h-[1px] bg-gradient-to-r from-neon-pink/40 via-neon-purple/20 to-transparent"></div>
+                <div class="w-1.5 h-1.5 rotate-45 border border-neon-pink/50"></div>
+                <div class="flex-1 h-[1px] bg-gradient-to-l from-neon/30 via-neon-purple/20 to-transparent"></div>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Product 1: Bracket Mount -->
+            <a href="bracket-mount.html" class="product-card group relative bg-white/[0.03] backdrop-blur-sm border border-white/[0.06] rounded-2xl overflow-hidden cursor-pointer block">
+                <!-- Top accent line -->
+                <div class="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-neon-purple/50 to-transparent z-10"></div>
+
+                <!-- Image container -->
+                <div class="relative aspect-[4/3] overflow-hidden bg-steel-900">
+                    <img src="assets/bracket-mount.png" alt="Bracket Mount" class="product-img w-full h-full object-cover">
+                    <!-- Hover overlay -->
+                    <div class="product-overlay absolute inset-0 bg-gradient-to-t from-steel-950/90 via-steel-950/40 to-transparent flex items-end p-5">
+                        <span class="font-orbitron text-xs tracking-[0.2em] text-neon">VIEW DETAILS</span>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <div class="p-5">
+                    <h3 class="font-orbitron text-sm sm:text-base font-bold text-white tracking-wider mb-1">BRACKET MOUNT</h3>
+                    <p class="text-white/35 text-sm leading-relaxed mb-4">Heavy-duty 3D printed bracket mount with precision screw fittings.</p>
+
+                    <div class="flex items-center justify-between">
+                        <span class="font-orbitron text-neon text-lg font-bold tracking-wide">COMING SOON</span>
+                        <div class="w-8 h-8 flex items-center justify-center rounded-lg bg-white/[0.04] border border-white/[0.08] group-hover:border-neon-purple/40 transition-colors duration-300">
+                            <svg class="w-4 h-4 text-white/30 group-hover:text-neon transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom accent -->
+                <div class="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-neon/10 to-transparent"></div>
+            </a>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-16 pt-6 border-t border-steel-700/30">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-white/15 text-xs font-orbitron tracking-[0.2em]">[ MORE PRINTS COMING SOON ]</p>
+                <a href="index.html" class="text-white/20 hover:text-neon-purple/60 text-xs font-orbitron tracking-wider transition-colors duration-300">THE EXECUTER &copy; 2025</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const particlesContainer = document.getElementById('particles');
+        const neonColors = ['#00d4ff', '#a855f7', '#ff007f'];
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            const color = neonColors[Math.floor(Math.random() * neonColors.length)];
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 8 + 's';
+            particle.style.animationDuration = (Math.random() * 6 + 4) + 's';
+            particle.style.opacity = Math.random() * 0.5 + 0.1;
+            particle.style.background = color;
+            particle.style.boxShadow = `0 0 4px ${color}`;
+            particlesContainer.appendChild(particle);
+        }
+    </script>
+</body>
+</html>
